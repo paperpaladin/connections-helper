@@ -1,0 +1,20 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unit suite
+        run: node test.js
+      - name: Build both packages
+        run: python3 dev/package.py
+      - name: Stand-in board harness
+        run: node dev/run-harness.js

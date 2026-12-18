@@ -1,0 +1,68 @@
+<meta charset="utf-8">
+<title>Connections Helper: integration harness</title>
+<style>
+  body { font: 14px/1.5 system-ui, sans-serif; margin: 0; padding: 24px; background: #fff; color: #121212; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  p.sub { color: #666; margin: 0 0 20px; font-size: 13px; }
+  #grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 620px; }
+  #grid label {
+    display: block; background: #efefe6; border-radius: 4px; padding: 22px 4px;
+    text-align: center; font-weight: 700; font-size: 13px; cursor: pointer; user-select: none;
+  }
+  /* Only the reference span is shown; both carry the text, as on the real page. */
+  #grid label span:last-child { display: none; }
+  #grid label input { position: absolute; opacity: 0; pointer-events: none; }
+  #grid label:has(input:checked) { background: #5a594e; color: #fff; }
+  #controls { margin-top: 16px; display: flex; gap: 8px; align-items: center; max-width: 620px; }
+  button { font: inherit; padding: 8px 18px; border-radius: 20px; border: 1px solid #121212; background: #fff; cursor: pointer; }
+  button:disabled { opacity: .4; }
+  #bubbles { display: inline-flex; gap: 6px; margin-left: 12px; }
+  #bubbles span { width: 12px; height: 12px; border-radius: 50%; background: #5a594e; display: block; }
+  #toast-area > div { margin-top: 14px; display: inline-block; background: #121212; color: #fff; padding: 6px 14px; border-radius: 4px; font-size: 13px; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  #results {
+    white-space: pre-wrap; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+    padding: 12px 14px; border-radius: 6px; margin: 0 0 18px; max-width: 620px;
+  }
+  #results.pass { background: #e7f5ea; color: #14532d; border: 1px solid #86c89a; }
+  #results.fail { background: #fdeceb; color: #7f1d1d; border: 1px solid #e3a09a; }
+  #solved-rows div { max-width: 620px; background: #bbb; border-radius: 4px; padding: 10px; margin-bottom: 8px; font-weight: 700; font-size: 13px; }
+</style>
+
+<h1>Integration harness</h1>
+<p class="sub">
+  A stand-in Connections board. The real extension runs on top of it,
+  unmodified. Run a scenario by loading this page with
+  <code>?scenario=play</code>, <code>?scenario=linger</code> or
+  <code>?scenario=lose</code>. The resume check needs the run before it, so it
+  keeps the store: <code>?scenario=resume&amp;keep=1</code> straight after a play.
+</p>
+<pre id="results" hidden></pre>
+
+<div id="solved-rows"></div>
+<div id="grid" class="Cards-module_cardsContainer__O3T5q"></div>
+
+<div id="controls">
+  <button id="shuffle">Shuffle</button>
+  <button id="deselect">Deselect All</button>
+  <button id="submit">Submit</button>
+  <span>Mistakes Remaining:</span>
+  <span id="bubbles" class="Mistakes-module_mistakesRemainingBubbles__iTrFU"></span>
+</div>
+<div id="toast-area"></div>
+
+<div id="polite" class="visually-hidden" aria-live="polite"></div>
+<div id="assertive" class="visually-hidden" aria-live="assertive"></div>
+
+<script src="storage-stub.js"></script>
+<script src="board.js"></script>
+<script>
+  // Every extension script is loaded at a URL unique to this page load.
+  // Without this the browser quietly keeps running the previous version of a
+  // file you just edited, which turns a failing test green - the one bug a
+  // test harness must never have. document.write keeps them in order and
+  // synchronous, which is what the extension expects.
+  const v = Date.now() + '-' + Math.random().toString(36).slice(2);
+  ['../tokens.js', '../deduce.js', '../storage.js', '../content.js', '../panel.js', 'drive.js']
+    .forEach((src) => document.write(`<script src="${src}?v=${v}"><\/script>`));
+</script>

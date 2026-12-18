@@ -1,0 +1,160 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Install Connections Helper</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #FFFFFF; --surface: #EFEFE6; --line: #DFDFDF; --ink: #121212;
+    --ink-2: #5A594E; --ink-3: #727272;
+    --yellow: #F9DF6D; --green: #A0C35A; --blue: #B0C4EF; --purple: #BA81C5;
+    --font: "Libre Franklin", "Franklin Gothic Medium", Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 400 16px/1.6 var(--font);
+    padding: 48px 24px 80px;
+  }
+  main { max-width: 680px; margin: 0 auto; }
+  .mark { display: grid; grid-template-columns: repeat(2, 26px); gap: 4px; margin-bottom: 20px; }
+  .mark i { display: block; height: 26px; border-radius: 5px; }
+  .mark i:nth-child(1) { background: var(--yellow); }
+  .mark i:nth-child(2) { background: var(--green); }
+  .mark i:nth-child(3) { background: var(--blue); }
+  .mark i:nth-child(4) { background: var(--purple); }
+  h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.01em; }
+  .lede { color: var(--ink-2); margin: 0 0 32px; max-width: 54ch; }
+  h2 {
+    font-size: 12px; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--ink-3); margin: 40px 0 12px; font-weight: 600;
+  }
+  .download {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: var(--ink); color: var(--bg); text-decoration: none;
+    font-weight: 600; font-size: 16px;
+    padding: 14px 28px; border-radius: 32px;
+  }
+  .download:hover { background: #2a2a2a; }
+  .size { color: var(--ink-3); font-size: 13px; margin-top: 10px; }
+  ol { padding-left: 20px; margin: 0; }
+  li { margin-bottom: 10px; }
+  code {
+    background: var(--surface); border-radius: 4px; padding: 2px 6px;
+    font: 500 14px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .card {
+    border: 1px solid var(--line); border-radius: 8px;
+    padding: 20px 24px; margin-bottom: 16px;
+  }
+  .card h3 { margin: 0 0 4px; font-size: 18px; }
+  .card .sub { color: var(--ink-3); font-size: 14px; margin: 0 0 16px; }
+  .note {
+    background: var(--surface); border-radius: 8px; padding: 16px 20px;
+    font-size: 15px; color: var(--ink-2);
+  }
+  .note strong { color: var(--ink); }
+  footer { margin-top: 48px; color: var(--ink-3); font-size: 14px; }
+  .shots { margin: 0 0 28px; padding: 0; }
+  .shots img {
+    width: 100%; max-width: 560px; display: block; margin: 0 auto 10px;
+    border: 1px solid #d8d8cc; border-radius: 8px;
+  }
+  .shots figcaption { font-size: 14px; color: #5a594e; text-align: center; }
+  .note { margin: -10px 0 26px; }
+</style>
+
+<main>
+  <div class="mark"><i></i><i></i><i></i><i></i></div>
+
+  <h1>Connections Helper</h1>
+  <p class="lede">
+    Remembers your NYT Connections guesses and what they rule out. Everything
+    stays on this machine: no account, no network, nothing sent anywhere.
+  </p>
+
+  <a class="download" href="connections-helper.xpi" download>Download the extension</a>
+  <p class="size">connections-helper.xpi</p>
+
+  <p class="sub note">
+    The two downloads are built, not checked in. If a button does nothing,
+    run <code>python3 dev/package.py</code> in the repository first, or take
+    them from the project's releases page.
+  </p>
+
+  <h2>Firefox</h2>
+  <div class="card">
+    <h3>Load it</h3>
+    <p class="sub">Takes about twenty seconds.</p>
+    <ol>
+      <li>Download the file above.</li>
+      <li>Open <code>about:debugging#/runtime/this-firefox</code> in a new tab.</li>
+      <li>Click <strong>Load Temporary Add-on…</strong></li>
+      <li>Pick the <code>connections-helper.xpi</code> you just downloaded.</li>
+      <li>Go to the Connections board. A panel appears at the top right once the puzzle loads.</li>
+    </ol>
+  </div>
+
+  <div class="note">
+    <strong>Firefox forgets it when you quit.</strong>
+    Not a bug in the extension: release Firefox only installs an extension
+    permanently if it has been signed by Mozilla, and this one has not been.
+    Until it is, loading it takes the twenty seconds above each time you
+    restart the browser. Your recorded puzzles are kept and come back with it.
+  </div>
+
+  <h2>Chrome</h2>
+  <a class="download" href="connections-helper-chrome.zip" download>Download for Chrome</a>
+  <p class="size">connections-helper-chrome.zip</p>
+  <div class="card">
+    <h3>Load it once and forget it</h3>
+    <p class="sub">Chrome keeps it across restarts, so this is a one-off.</p>
+    <ol>
+      <li>Unzip the file you just downloaded, anywhere you like.</li>
+      <li>Open <code>chrome://extensions</code></li>
+      <li>Turn on <strong>Developer mode</strong>, top right.</li>
+      <li>Click <strong>Load unpacked</strong>.</li>
+      <li>Choose the folder the zip unpacked into.</li>
+    </ol>
+    <p class="sub">
+      Keep that folder where it is. Chrome loads the extension from it every
+      time it starts, so deleting it removes the extension.
+    </p>
+  </div>
+
+  <h2>Either browser</h2>
+  <div class="card">
+    <p class="sub">
+      If the Connections tab was already open, reload it. A newly loaded
+      extension does not reach into pages that were open before it arrived.
+    </p>
+  </div>
+
+  <h2>What it looks like</h2>
+  <figure class="shots">
+    <img src="screenshots/1-panel-light.png" alt="The panel beside the board,
+      listing guesses and the trio they point at">
+    <img src="screenshots/2-panel-dark.png" alt="The same panel in dark mode">
+    <figcaption>
+      The panel sits beside the board and fills itself in as you play. The
+      pictures are from a stand-in board, not a real puzzle.
+    </figcaption>
+  </figure>
+
+  <h2>What it does</h2>
+  <p>
+    It starts watching as soon as the board loads. Every guess you make is
+    recorded with what it scored, so you never re-guess a combination or lose
+    track of which "one away" ruled out what. Nothing to switch on, and
+    closing the panel costs you no history.
+  </p>
+  <p>
+    The header has a sun or moon for light and dark, and a gear that switches
+    the panel over to its settings, where you can stop it opening by itself.
+    A solved group is shown in the colour the game gave it. The toolbar
+    button shows and hides the panel while you are on the board.
+  </p>
+
+  <footer>
+    The toolbar button opens your puzzle history and a practice board.
+  </footer>
+</main>

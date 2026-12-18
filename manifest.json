@@ -1,0 +1,57 @@
+{
+  "manifest_version": 3,
+  "name": "Connections Helper",
+  "version": "1.0.0",
+  "description": "Keeps track of what you have guessed on NYT Connections and what those guesses rule out. Stores everything on your own machine.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "connections-helper@local",
+      "strict_min_version": "127.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  },
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.nytimes.com/games/connections",
+        "https://www.nytimes.com/games/connections?*",
+        "https://www.nytimes.com/games/connections/*"
+      ],
+      "js": [
+        "tokens.js",
+        "deduce.js",
+        "storage.js",
+        "settings.js",
+        "content.js",
+        "panel.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "Connections Helper",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png"
+    }
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "96": "icons/96.png",
+    "128": "icons/128.png"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "scripts": [
+      "background.js"
+    ]
+  }
+}

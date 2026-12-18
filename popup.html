@@ -1,0 +1,179 @@
+<meta charset="utf-8">
+<title>Connections Helper</title>
+<script src="tokens.js"></script>
+<script src="tokens-page.js"></script>
+<style>
+  /* Styled to match the game itself: the same beige tiles, the same four
+     category colours, the same pill buttons. Values come from tokens.js,
+     which was read off NYT's own stylesheet.
+
+     Content ranking: the guess log and the practice board are primary, how
+     a puzzle went is secondary, and navigation and giving up are quiet. One
+     primary action per view, which on the board is Submit. */
+  * { box-sizing: border-box; }
+  /* Opens as a tab now rather than a box hanging off the toolbar button,
+     so it fills what it is given instead of being a fixed 780 by 560. */
+  body {
+    margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+    background: var(--bg); color: var(--ink);
+    font: var(--w-normal) var(--t-sm)/1.5 var(--font);
+  }
+
+  header {
+    display: flex; align-items: center; gap: var(--sp-4);
+    padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--line); flex: none;
+  }
+  header h1 { font-size: var(--t-base); font-weight: var(--w-bold); margin: 0; }
+  .tabs { display: flex; gap: var(--sp-2); flex: 1; }
+  .tabs button {
+    font: var(--w-medium) var(--t-sm)/1.4 var(--font); color: var(--ink);
+    background: var(--bg); border: 1px solid var(--line-firm);
+    border-radius: var(--r-pill); padding: var(--sp-1) var(--sp-4); cursor: pointer;
+  }
+  .tabs button:hover { background: var(--surface); }
+  .tabs button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+  header .local { font-size: var(--t-label); color: var(--ink-3); }
+  .icon-button {
+    display: flex; align-items: center; justify-content: center;
+    width: 30px; height: 30px; flex: none; padding: 0;
+    border: 1px solid transparent; border-radius: 50%;
+    background: transparent; color: var(--ink-3); cursor: pointer;
+  }
+  .icon-button:hover { color: var(--ink); background: var(--surface); }
+  /* The bar spans the window; the content it holds does not need to. */
+  main { flex: 1; overflow-y: auto; padding: var(--sp-4); width: 100%; max-width: 860px; margin: 0 auto; }
+
+  h2 {
+    font-size: var(--t-label); font-weight: var(--w-medium); text-transform: uppercase;
+    letter-spacing: .06em; color: var(--ink-3); margin: 0 0 var(--sp-2);
+  }
+  h2 .count { font-weight: var(--w-normal); }
+  .empty { color: var(--ink-3); max-width: 58ch; line-height: 1.6; }
+
+  /* history */
+  .puzzle {
+    border: 1px solid var(--line); border-radius: var(--r-card);
+    margin-bottom: var(--sp-2); background: var(--bg);
+  }
+  .puzzle > summary {
+    display: flex; align-items: center; gap: var(--sp-3);
+    padding: var(--sp-2) var(--sp-3); cursor: pointer; list-style: none;
+  }
+  .puzzle > summary::-webkit-details-marker { display: none; }
+  .puzzle .chev {
+    color: var(--ink-3); font-size: var(--t-label); width: 10px; flex: none;
+    transition: transform .12s ease;
+  }
+  .puzzle[open] .chev { transform: rotate(90deg); }
+  .puzzle .date { font-weight: var(--w-bold); font-variant-numeric: tabular-nums; }
+  .puzzle .tag {
+    font-size: var(--t-label); font-weight: var(--w-medium);
+    padding: 2px var(--sp-2); border-radius: var(--r-tile);
+    text-transform: uppercase; letter-spacing: .04em; background: var(--surface);
+  }
+  .puzzle .tag.solved { background: var(--cat-2); color: var(--on-category); }
+  .puzzle .tag.lost { background: var(--cat-4); color: var(--on-category); }
+  .puzzle .meta { color: var(--ink-3); }
+  .log { padding: 0 var(--sp-3) var(--sp-3); }
+  .g {
+    display: flex; align-items: center; gap: var(--sp-2);
+    padding: var(--sp-1) 0; border-top: 1px solid var(--line);
+  }
+  .g .swatch { width: 14px; height: 14px; flex: none; border-radius: 3px; background: var(--line); }
+  .g.correct .swatch { background: var(--correct); }
+  .g.one_away .swatch { background: var(--one-away); }
+  .g.wrong .swatch { background: var(--wrong); }
+  .g.unknown .swatch { background: var(--unknown); }
+  .g .words {
+    font-weight: var(--w-medium); text-transform: uppercase;
+    letter-spacing: .03em; font-size: var(--t-label);
+  }
+  .g .verdict { color: var(--ink-3); font-size: var(--t-label); }
+
+  /* practice picker */
+  .picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--sp-2); }
+  .picker button {
+    font: var(--w-normal) var(--t-sm)/1.45 var(--font); text-align: left; cursor: pointer;
+    color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+    border-radius: var(--r-card); padding: var(--sp-3);
+  }
+  .picker button:hover { background: var(--surface); border-color: var(--line-firm); }
+  .picker .d { display: block; font-weight: var(--w-bold); font-variant-numeric: tabular-nums; }
+  .picker .s { display: block; color: var(--ink-3); font-size: var(--t-label); margin-top: 2px; }
+
+  /* the board, as close to theirs as the space allows */
+  .board { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-2); margin: var(--sp-3) 0; }
+  .tile {
+    font: var(--w-bold) 16px/1.25 var(--font); text-transform: uppercase; letter-spacing: .02em;
+    cursor: pointer; color: var(--ink); background: var(--surface);
+    border: 0; border-radius: var(--r-tile); height: 76px; padding: var(--sp-1);
+    text-align: center; word-break: break-word;
+  }
+  .tile:hover { background: var(--surface-hover); }
+  .tile[aria-pressed="true"] { background: var(--wrong); color: var(--on-dark); }
+  .group { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-2); margin-bottom: var(--sp-2); }
+  .group .cell {
+    font: var(--w-bold) var(--t-sm)/1.25 var(--font); text-transform: uppercase; letter-spacing: .02em;
+    text-align: center; padding: var(--sp-3) var(--sp-1);
+    border-radius: var(--r-tile); color: var(--on-category);
+  }
+  /* The game's own name for the group, spanning the row above its words. */
+  .group .group-name {
+    grid-column: 1 / -1; font-size: var(--t-sm); font-weight: var(--w-bold);
+    text-transform: uppercase; letter-spacing: .03em; opacity: .75;
+    margin-bottom: calc(var(--sp-1) * -1);
+  }
+  .group.c1 .cell { background: var(--cat-1); }
+  .group.c2 .cell { background: var(--cat-2); }
+  .group.c3 .cell { background: var(--cat-3); }
+  .group.c4 .cell { background: var(--cat-4); }
+
+  /* their pill buttons, including the way Submit greys out */
+  .controls { display: flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-4); }
+  .btn {
+    font: var(--w-medium) var(--t-sm)/1.4 var(--font); cursor: pointer;
+    border-radius: var(--r-pill); padding: var(--sp-2) var(--sp-5);
+    border: 1px solid var(--line-firm); background: var(--bg); color: var(--ink);
+  }
+  .btn:hover { background: var(--surface); }
+  .btn-primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .btn-primary:hover { background: var(--ink-hover); }
+  .btn-quiet { border-color: transparent; color: var(--ink-3); padding: var(--sp-2); }
+  .btn-quiet:hover { color: var(--ink); background: transparent; text-decoration: underline; }
+  .btn:disabled {
+    color: var(--ink-disabled); border-color: var(--line-disabled);
+    background: var(--bg); cursor: default;
+  }
+  .btn-primary:disabled { background: var(--bg); }
+  .controls .spacer { flex: 1; }
+
+  .status { display: flex; align-items: center; gap: var(--sp-3); margin-left: var(--sp-4); }
+  .mistakes { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .msg { min-height: 1.4em; font-weight: var(--w-medium); }
+
+  .practising { display: flex; align-items: baseline; gap: var(--sp-2); }
+  .practising .which { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .tried { margin-top: var(--sp-4); }
+
+  button:focus-visible, .tile:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+</style>
+
+<header>
+  <h1>Connections Helper</h1>
+  <div class="tabs" role="tablist">
+    <button role="tab" data-tab="history" aria-selected="true">History</button>
+    <button role="tab" data-tab="practice" aria-selected="false">Practice</button>
+  </div>
+  <span class="local">stored on this machine only</span>
+  <button class="icon-button theme" type="button"></button>
+</header>
+
+<main>
+  <div id="history" role="tabpanel"></div>
+  <div id="practice" role="tabpanel"></div>
+</main>
+
+<script src="storage.js"></script>
+<script src="settings.js"></script>
+<script src="deduce.js"></script>
+<script src="popup.js"></script>
