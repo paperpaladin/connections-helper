@@ -26,6 +26,14 @@
   const CLOSE = icon('<path d="M18 6 6 18M6 6l12 12"/>');
   const GEAR = icon('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4a1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H1a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 2.6 7a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H7a1.7 1.7 0 0 0 1-1.5V1a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V7a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>');
 
+
+  // Icons are fixed strings in this file, parsed into nodes and put in
+  // place, so that nothing here assigns markup to innerHTML.
+  const setIcon = (element, svg) => {
+    const parsed = new DOMParser().parseFromString(svg, 'text/html').body.firstElementChild;
+    element.replaceChildren(document.importNode(parsed, true));
+  };
+
   const Settings = globalThis.ConnectionsSettings;
   let settings = Settings ? Settings.current() : { theme: 'light', openOnLoad: true };
 
@@ -260,16 +268,54 @@ button:focus-visible, select:focus-visible {
   // have no layout yet, so measuring then reports a board of zero width and
   // decides, wrongly, that everything fits.
   let userSetCollapsed = false;
+  let fitRetry = null;
 
   // Whether the panel should open by itself. Opening or closing it by hand
   // still wins for the rest of the session.
   const wantsOpen = () => settings.openOnLoad !== false;
 
+  // The page's own header is pinned to the top and is taller on days it
+  // carries a banner, when a fixed offset left the panel sitting on top of
+  // its buttons. Start below whatever is pinned there.
+  function clearTheHeader() {
+    let bottom = 0;
+    const x = window.innerWidth - 80;
+    for (let y = 8; y < 220; y += 12) {
+      for (const el of document.elementsFromPoint(x, y)) {
+        if (el === host) continue;
+        let node = el;
+        while (node && node !== document.body) {
+          const position = getComputedStyle(node).position;
+          if (position === 'fixed' || position === 'sticky') {
+            const rect = node.getBoundingClientRect();
+            if (rect.top < 8 && rect.height < 240) bottom = Math.max(bottom, rect.bottom);
+            break;
+          }
+          node = node.parentElement;
+        }
+      }
+    }
+    const top = Math.max(76, Math.round(bottom) + 12);
+    panel.style.top = `${top}px`;
+    // And stop short of the bottom of the window from wherever that is.
+    panel.style.maxHeight = `calc(100vh - ${top + 16}px)`;
+  }
+
   function fitBesideBoard() {
     if (!panel) return;
+    clearTheHeader();
     const tiles = CH.tiles ? CH.tiles() : [];
     const boardRight = tiles.reduce((max, t) => Math.max(max, t.getBoundingClientRect().right), 0);
-    if (!boardRight) return;   // no layout yet, try again on the next render
+    if (!boardRight) {
+      // No layout yet. Waiting for the next render is not enough: on a
+      // screen too narrow for both, the open panel covers every tile, so
+      // no guess can be made and the next render never comes. Stay out of
+      // the way until the board can be measured, and keep looking.
+      if (!userSetCollapsed && window.innerWidth < PANEL_WIDTH + MIN_WIDTH + 360) setCollapsed(true);
+      clearTimeout(fitRetry);
+      fitRetry = setTimeout(fitBesideBoard, 400);
+      return;
+    }
 
     const room = window.innerWidth - boardRight - GAP * 2;
     if (room >= MIN_WIDTH) {
@@ -300,7 +346,7 @@ button:focus-visible, select:focus-visible {
     panel.classList.toggle('settings-open', open);
 
     const gear = panel.querySelector('.gear');
-    gear.innerHTML = open ? CLOSE : GEAR;
+    setIcon(gear, open ? CLOSE : GEAR);
     gear.setAttribute('aria-expanded', String(open));
     gear.setAttribute('aria-label', open ? 'Back to your guesses' : 'Settings');
     gear.title = gear.getAttribute('aria-label');
@@ -320,7 +366,7 @@ button:focus-visible, select:focus-visible {
     if (!button) return;
     const goingDark = settings.theme !== 'dark';
     // The icon shows what clicking will do, not what is already on.
-    button.innerHTML = goingDark ? MOON : SUN;
+    setIcon(button, goingDark ? MOON : SUN);
     button.setAttribute('aria-label', goingDark ? 'Switch to dark mode' : 'Switch to light mode');
     button.title = button.getAttribute('aria-label');
   }
@@ -454,6 +500,11 @@ button:focus-visible, select:focus-visible {
 
     // The board moves when the window does.
     window.addEventListener('resize', fitBesideBoard);
+    // It also moves without telling anyone: it animates into place after
+    // the first render, and a measurement taken mid-way put the open panel
+    // across every tile on a phone-sized screen. Sixteen rectangles a
+    // second is cheap, so keep the fit current.
+    setInterval(fitBesideBoard, 1000);
 
     panel.querySelectorAll('.sel button').forEach((btn) => {
       btn.addEventListener('click', async () => {
@@ -553,7 +604,7 @@ button:focus-visible, select:focus-visible {
     };
     const fill = (sel, nodes, emptyText) => {
       const host = panel.querySelector(sel);
-      host.innerHTML = '';
+      host.replaceChildren();
       if (!nodes.length) {
         if (emptyText) host.appendChild(el('div', 'empty', emptyText));
         return;

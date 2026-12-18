@@ -1,12 +1,15 @@
 {
   "manifest_version": 3,
   "name": "Connections Helper",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Keeps track of what you have guessed on NYT Connections and what those guesses rule out. Stores everything on your own machine.",
   "browser_specific_settings": {
+    "gecko_android": {
+      "strict_min_version": "142.0"
+    },
     "gecko": {
       "id": "connections-helper@local",
-      "strict_min_version": "127.0",
+      "strict_min_version": "140.0",
       "data_collection_permissions": {
         "required": ["none"]
       }

@@ -5,4 +5,6 @@
 // Not used by the content script: the panel scopes the same tokens to its own
 // shadow root instead, so that nytimes.com never has custom properties of
 // ours added to its :root, where names like --bg could collide with theirs.
-document.head.insertAdjacentHTML('beforeend', `<style>${globalThis.designTokens(':root')}</style>`);
+const tokenStyle = document.createElement('style');
+tokenStyle.textContent = globalThis.designTokens(':root');
+document.head.appendChild(tokenStyle);

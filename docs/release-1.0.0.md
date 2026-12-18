@@ -6,7 +6,7 @@ stays in the browser's own storage on your machine. It never suggests a guess.
 
 Firefox and Chrome take different files.
 
-### Firefox 127 or later
+### Firefox 140 or later
 
 [connections-helper.xpi](https://github.com/paperpaladin/connections-helper/releases/download/v1.0.0/connections-helper.xpi)
 

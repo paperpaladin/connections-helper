@@ -121,8 +121,8 @@ fetch the newest release.
 
 [![Download for Firefox](docs/download-firefox.svg)](https://github.com/paperpaladin/connections-helper/releases/latest/download/connections-helper.xpi)
 
-Needs Firefox 127 or later, the first version to grant a Manifest V3 extension
-its site access at install. Without that it would not start by itself.
+Needs Firefox 140 or later, the first version that understands the manifest's
+declaration that no data is collected.
 
 1. Download `connections-helper.xpi` with the button. If Firefox offers to
    install it and then refuses, right-click the button and choose Save Link As.
@@ -134,6 +134,11 @@ its site access at install. Without that it would not start by itself.
 This build is not signed by Mozilla, and release Firefox only installs an
 unsigned extension temporarily. It unloads when Firefox quits, and you load it
 again next session with steps 2 and 3. Your stored puzzles survive that.
+
+Firefox for Android runs the same file, and the panel starts as just its title
+bar on a phone so that it does not cover the board. Release Firefox on Android
+only installs extensions from addons.mozilla.org, so there it has to wait for
+the signed listing.
 
 ### Chrome
 
@@ -208,7 +213,7 @@ removes it.
 
 | File | What it is |
 |---|---|
-| `manifest.json` | MV3, minimum Firefox 127, both browsers' background keys, and the declaration that no data is collected |
+| `manifest.json` | MV3, minimum Firefox 140 on desktop and 142 on Android, both browsers' background keys, and the declaration that no data is collected |
 | `deduce.js` | The reasoning. No DOM, no storage, so it is directly testable |
 | `content.js` | Reads the game's record and the board, works out what a guess scored, saves it. Runs with no UI present |
 | `panel.js` | The on-page panel, which only reads what `content.js` saved |

@@ -24,6 +24,14 @@
   const SUN = icon('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>');
   const MOON = icon('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>');
 
+
+  // Icons are fixed strings in this file, parsed into nodes and put in
+  // place, so that nothing here assigns markup to innerHTML.
+  const setIcon = (element, svg) => {
+    const parsed = new DOMParser().parseFromString(svg, 'text/html').body.firstElementChild;
+    element.replaceChildren(document.importNode(parsed, true));
+  };
+
   let theme = 'light';
 
   // The popup and the panel share one choice, so whichever you change it in,
@@ -36,7 +44,7 @@
     const button = document.querySelector('.icon-button.theme');
     if (!button) return;
     const goingDark = theme !== 'dark';
-    button.innerHTML = goingDark ? MOON : SUN;
+    setIcon(button, goingDark ? MOON : SUN);
     button.setAttribute('aria-label', goingDark ? 'Switch to dark mode' : 'Switch to light mode');
     button.title = button.getAttribute('aria-label');
   }
@@ -68,7 +76,7 @@
 
   async function renderHistory() {
     const host = document.getElementById('history');
-    host.innerHTML = '';
+    host.replaceChildren();
     const puzzles = await loadPuzzles();
 
     if (!puzzles.length) {
@@ -143,7 +151,7 @@
 
   async function renderPractice() {
     const host = document.getElementById('practice');
-    host.innerHTML = '';
+    host.replaceChildren();
 
     if (!P.entry) {
       // A puzzle is practisable once its full solution is known, which only
